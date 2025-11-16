@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <title>Alcancia Simple</title>
+
+</head>
+<body>
+
+<h2 style='text-align:center;'>Tu Alcanzia Bancaria</h2>
+
+<div class='cajita'>
+
+    <p>Meter dinero (billetes):</p>
+    <button onclick='meter(10)'>$10</button>
+    <button onclick='meter(20)'>$20</button>
+    <button onclick='meter(50)'>$50</button>
+    <button onclick='meter(100)'>$100</button>
+    <button onclick='meter(200)'>$200</button>
+    <button onclick='meter(500)'>$500</button>
+
+    <p>sacar dinero:</p>
+    <input id='retiro' type='number' placeholder='Cantidad'>
+    <button onclick='sacar()'>Ok</button>
+
+    <p>total guardado:</p>
+    <h3 id='total'>$0</h3>
+
+    <p>acciones:</p>
+    <div id='lista'></div>
+
+</div>
+
+<script>
+    let total = Number(localStorage.getItem('total')) || 0;
+    let movs = JSON.parse(localStorage.getItem('movs')) || [];
+
+    mostrarTodo();
+
+    function meter(cuanto) {
+        total += cuanto;
+        movs.push({ tipo: 'mas', cantidad: cuanto });
+        guardar();
+        mostrarTodo();
+    }
+
+    function sacar() {
+        let c = Number(document.getElementById('retiro').value);
+
+        if (c <= 0) {
+            alert('Escribe un número.');
+            return;
+        }
+
+        if (c > total) {
+            alert('No tienes suficiente.');
+            return;
+        }
+
+        total -= c;
+        movs.push({ tipo: 'menos', cantidad: c });
+        guardar();
+        mostrarTodo();
+    }
+
+    function guardar() {
+        localStorage.setItem('total', total);
+        localStorage.setItem('movs', JSON.stringify(movs));
+    }
+
+    function mostrarTodo() {
+        document.getElementById('total').innerText = '$' + total;
+
+        let div = document.getElementById('lista');
+        div.innerHTML = '';
+
+        movs.forEach(m => {
+            let p = document.createElement('p');
+            p.classList.add('mov');
+
+            if (m.tipo == 'mas') {
+                p.classList.add('mas');
+                p.innerText = '+ $' + m.cantidad;
+            } else {
+                p.classList.add('menos');
+                p.innerText = '- $' + m.cantidad;
+            }
+
+            div.appendChild(p);
+        });
+    }
+</script>
+
+</body>
+</html>
